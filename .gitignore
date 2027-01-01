@@ -1,0 +1,18 @@
+# Personal health data
+readings.csv
+*.csv
+*.xlsx
+
+# Device config: address, serial number, password (made by setup_device.py)
+bp_config.json
+
+# Logs with raw readings, device serial number, address and password
+bplog_raw.txt
+handshake_log.txt
+probe_log.txt
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
