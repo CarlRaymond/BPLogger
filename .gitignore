@@ -16,3 +16,5 @@ probe_log.txt
 .venv/
 __pycache__/
 *.pyc
+bplog.log*
+pending_readings.*

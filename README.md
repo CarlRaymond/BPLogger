@@ -44,6 +44,20 @@ Setup doesn't save readings. If the cuff has stored readings that were never upl
 
 The cuff sends only readings it hasn't uploaded before, oldest first. Readings taken while `bplog.py` isn't running are picked up at the next sync, as long as the phone app hasn't collected them first. Each user's readings go to their own file, `readings_user1.csv`, `readings_user2.csv`, and readings without a user number go to `readings_userunknown.csv`. Rows already in a file are skipped. To use different names, pass `--csv` with a pattern containing `{user}`, for example `--csv "C:\BP\mom_{user}.csv"`.
 
+If a CSV is open in Excel, it can't be written to. Its new readings are held in `pending_readings.json` and saved within about 30 seconds of closing the file. Messages also go to `bplog.log`.
+
+To run it in the background on Windows, register a scheduled task from the BPLogger folder:
+
+```powershell
+$dir = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute "$dir\.venv\Scripts\pythonw.exe" -Argument "bplog.py" -WorkingDirectory $dir
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5)
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit 0 -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "BPLogger" -Action $action -Trigger $trigger -Settings $settings
+```
+
+It runs while you're logged in, and is restarted within 5 minutes if it stops. Don't run a second copy in a terminal at the same time.
+
 Columns: `measured_at`, `user`, `systolic`, `diastolic`, `mean_arterial`, `pulse`, `irregular_pulse`, `body_movement`, `received_at`, `raw_hex`.
 
 ## Private files
@@ -54,6 +68,8 @@ These are gitignored. Don't commit them:
 |---|---|
 | `bp_config.json` | your cuff's address, serial number and password |
 | `readings_user*.csv` | your readings |
+| `pending_readings.json` | readings waiting to be saved |
+| `bplog.log*` | the logger's messages, including readings |
 | `bplog_raw.txt` | raw packets, including the login exchange |
 | `probe_log.txt` | your cuff's GATT dump, including its serial number |
 

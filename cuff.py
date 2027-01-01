@@ -4,6 +4,7 @@ collect every reading the cuff hasn't uploaded yet."""
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ from bleak import BleakClient, BleakScanner
 import transtek as T
 
 RAW_LOG = Path("bplog_raw.txt")
+log = logging.getLogger("bplog.cuff")
 
 
 def log_raw(msg: str) -> None:
@@ -99,7 +101,7 @@ async def session_with_retries(device, password_for, quiet: float = 10, tries: i
         except PasswordRejected:
             raise
         except Exception as e:  # noqa: BLE001
-            print(f"  connect attempt {i} failed: {e.__class__.__name__}: {e}")
+            log.warning(f"  connect attempt {i} failed: {e.__class__.__name__}: {e}")
             if i == tries:
                 raise
             await asyncio.sleep(1)
