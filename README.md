@@ -90,3 +90,7 @@ This protocol was pieced together with help from [casebeer/welch-allyn-bp100-pyt
 ```powershell
 .\.venv\Scripts\python -m unittest test_transtek test_bplog test_bp_parse
 ```
+
+## License
+
+MIT. See `LICENSE`.
